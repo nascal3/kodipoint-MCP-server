@@ -2,7 +2,17 @@ import { Injectable } from '@nestjs/common';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { ApiClientService } from '../api-client/api-client.service';
 import { registerAuthTools } from './tools/auth.tools';
+import { registerInvoiceTools } from './tools/invoices.tools';
+import { registerLocationTools } from './tools/locations.tools';
+import { registerOrganizationTools } from './tools/organizations.tools';
+import { registerPaymentTools } from './tools/payments.tools';
 import { registerPropertyTools } from './tools/properties.tools';
+import { registerPropertyStructureTools } from './tools/property-structure.tools';
+import { registerReceiptTools } from './tools/receipts.tools';
+import { registerReportTools } from './tools/reports.tools';
+import { registerTenancyTools } from './tools/tenancies.tools';
+import { registerTenantTools } from './tools/tenants.tools';
+import { registerUserTools } from './tools/users.tools';
 
 export const SERVER_NAME = 'kodipoint-mcp-server';
 export const SERVER_VERSION = '0.0.1';
@@ -18,7 +28,17 @@ export class McpServerFactory {
     });
 
     registerAuthTools(server, this.apiClient);
+    registerUserTools(server, this.apiClient);
+    registerOrganizationTools(server, this.apiClient);
+    registerLocationTools(server, this.apiClient);
     registerPropertyTools(server, this.apiClient);
+    registerPropertyStructureTools(server, this.apiClient);
+    registerTenantTools(server, this.apiClient);
+    registerTenancyTools(server, this.apiClient);
+    registerInvoiceTools(server, this.apiClient);
+    registerPaymentTools(server, this.apiClient);
+    registerReceiptTools(server, this.apiClient);
+    registerReportTools(server, this.apiClient);
 
     return server;
   }

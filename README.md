@@ -31,10 +31,22 @@ preserves the API's JWT/org-scoped authorization.
 
 ## Tools
 
-- `auth_login`, `auth_select_organization`
-- `properties_list`, `properties_get`, `properties_create`
+78 tools across all API domains:
 
-Add more domains under `src/mcp/tools/` and register them in
+- **auth**: `auth_login`, `auth_select_organization`
+- **users**: `users_get_me`, `users_update_me`, `users_change_password`
+- **organizations**: CRUD + member management (9 tools)
+- **locations**: countries and cities CRUD (8 tools)
+- **properties**: list/get/create/update/delete, portfolio occupancy, property tenants (7 tools)
+- **property units & charges**: units CRUD + charge rates, charges CRUD (11 tools)
+- **tenants**: list/search/get/create/update/delete/documents (7 tools)
+- **tenancies**: list/get/assign/update notes/unassign (5 tools)
+- **invoices**: preview/create/list/get/update/cancel/send (7 tools)
+- **payments**: create/list/get/reverse/allocate + allocation lookups (7 tools)
+- **receipts**: list/get/by-payment/create-for-payment (4 tools)
+- **reports**: 8 report endpoints (property income, rent owed, invoice summary, etc.)
+
+Add more under `src/mcp/tools/` and register them in
 `src/mcp/mcp-server.factory.ts`.
 
 ## Development
