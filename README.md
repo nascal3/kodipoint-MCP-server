@@ -25,7 +25,7 @@ preserves the API's JWT/org-scoped authorization.
 | `KODIPOINT_ACCESS_TOKEN` | — | Optional fallback JWT for tool calls |
 | `LLM_PROVIDER` | `gemini` | LLM provider for `POST /chat` |
 | `GEMINI_API_KEY` | — | Gemini API key (required for `/chat`) |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model(s), comma-separated fallback list |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model(s), comma-separated fallback list |
 | `GEMINI_BASE_URL` | Google default | Optional Gemini API base URL override |
 
 `.env` is loaded automatically at startup. Run `npm run setup` for an
@@ -64,7 +64,7 @@ virtual `navigate_to_page` tool that produces a redirect.
 
 Requires `MCP_TRANSPORT=http` and a configured LLM key (`GEMINI_API_KEY`).
 `GEMINI_MODEL` accepts a comma-separated list (e.g.
-`gemini-2.5-flash,gemini-2.0-flash`) — if a model is retired or unknown the
+`gemini-3.5-flash-lite,gemini-3.5-flash`) — if a model is retired or unknown the
 provider automatically falls back to the next one, so model churn on Google's
 side won't break `/chat`.
 

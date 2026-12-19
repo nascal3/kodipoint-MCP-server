@@ -24,15 +24,18 @@ const SCHEMA_KEYS = new Set([
   'properties',
   'required',
   'anyOf',
-  'oneOf',
-  'allOf',
 ]);
 /** Keys whose values are arrays of subschemas. */
-const SUBSCHEMA_ARRAY_KEYS = new Set(['items', 'anyOf', 'oneOf', 'allOf']);
+const SUBSCHEMA_ARRAY_KEYS = new Set(['items', 'anyOf']);
 
 interface GeminiPart {
   text?: string;
-  functionCall?: { name: string; args: Record<string, unknown> };
+  thoughtSignature?: string;
+  functionCall?: {
+    name: string;
+    args: Record<string, unknown>;
+    id?: string;
+  };
   functionResponse?: {
     name: string;
     response: Record<string, unknown>;
@@ -146,10 +149,16 @@ export class GeminiProvider implements LLMProvider {
       .trim();
     const calls: ToolCall[] = parts
       .filter((p) => p.functionCall)
-      .map((p) => ({
-        name: p.functionCall!.name,
-        arguments: p.functionCall!.args ?? {},
-      }));
+      .map((p) => {
+        const call = p.functionCall!;
+        const thoughtSignature = extractThoughtSignature(p);
+        return {
+          name: call.name,
+          arguments: call.args ?? {},
+          ...(call.id ? { id: call.id } : {}),
+          ...(thoughtSignature ? { thoughtSignature } : {}),
+        };
+      });
 
     return { text, calls };
   }
@@ -175,6 +184,25 @@ function isModelUnavailableError(error: unknown): boolean {
   return false;
 }
 
+function extractThoughtSignature(part: GeminiPart): string | undefined {
+  const raw = part as GeminiPart & {
+    thought_signature?: unknown;
+    functionCall?: GeminiPart['functionCall'] & {
+      thoughtSignature?: unknown;
+      thought_signature?: unknown;
+    };
+  };
+  for (const value of [
+    raw.thoughtSignature,
+    raw.thought_signature,
+    raw.functionCall?.thoughtSignature,
+    raw.functionCall?.thought_signature,
+  ]) {
+    if (typeof value === 'string' && value) return value;
+  }
+  return undefined;
+}
+
 function toGeminiContents(transcript: TranscriptEntry[]): GeminiContent[] {
   const contents: GeminiContent[] = [];
 
@@ -185,8 +213,16 @@ function toGeminiContents(transcript: TranscriptEntry[]): GeminiContent[] {
       const parts: GeminiPart[] = [];
       if (entry.text) parts.push({ text: entry.text });
       for (const call of entry.calls) {
+        const functionCall: NonNullable<GeminiPart['functionCall']> = {
+          name: call.name,
+          args: call.arguments,
+          ...(call.id ? { id: call.id } : {}),
+        };
         parts.push({
-          functionCall: { name: call.name, args: call.arguments },
+          functionCall,
+          ...(call.thoughtSignature
+            ? { thoughtSignature: call.thoughtSignature }
+            : {}),
         });
       }
       if (parts.length > 0) contents.push({ role: 'model', parts });
@@ -243,6 +279,30 @@ function toGeminiSchema(
     }
   }
 
+  normalizeGeminiType(out);
+
   if (isRoot && !out.type) out.type = 'object';
   return out;
+}
+
+/**
+ * JSON Schema allows `type` to be an array (e.g. ["string", "null"]), but
+ * Gemini's Schema.type is a single enum value. Nullable unions become
+ * `nullable: true`; multi-type unions become `anyOf`.
+ */
+function normalizeGeminiType(schema: Record<string, unknown>): void {
+  const type = schema.type;
+  if (!Array.isArray(type)) return;
+
+  const types = type.filter((t): t is string => typeof t === 'string');
+  const nullable = types.includes('null') || schema.nullable === true;
+  const concreteTypes = types.filter((t) => t !== 'null');
+
+  delete schema.type;
+  if (concreteTypes.length === 1) {
+    schema.type = concreteTypes[0];
+  } else if (concreteTypes.length > 1 && !schema.anyOf) {
+    schema.anyOf = concreteTypes.map((t) => ({ type: t }));
+  }
+  if (nullable) schema.nullable = true;
 }

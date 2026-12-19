@@ -43,7 +43,7 @@ export function loadConfig(): AppConfig {
         : process.env.LLM_API_KEY,
     llmModels: parseModelList(
       llmProvider === 'gemini' ? process.env.GEMINI_MODEL : process.env.LLM_MODEL,
-      llmProvider === 'gemini' ? 'gemini-2.5-flash' : '',
+      llmProvider === 'gemini' ? 'gemini-3.5-flash-lite' : '',
     ),
     llmBaseUrl:
       llmProvider === 'gemini'

@@ -3,6 +3,10 @@
 export interface ToolCall {
   name: string;
   arguments: Record<string, unknown>;
+  /** Provider-assigned call ID, echoed back verbatim when supported. */
+  id?: string;
+  /** Opaque provider reasoning signature required on follow-up turns. */
+  thoughtSignature?: string;
 }
 
 /** A tool the LLM may call — declaration only, execution happens elsewhere. */

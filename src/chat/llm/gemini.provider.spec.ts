@@ -25,6 +25,7 @@ const baseInput: GenerateInput = {
         properties: {
           search: { type: 'string', description: 'Free text' },
           minRent: { anyOf: [{ type: 'number' }, { type: 'null' }] },
+          officeAddress: { type: ['string', 'null'] },
         },
         required: ['search'],
         additionalProperties: false,
@@ -41,13 +42,13 @@ describe('GeminiProvider', () => {
     const fetchMock = mockFetch({
       candidates: [{ content: { parts: [{ text: 'Hello!' }] } }],
     });
-    const provider = new GeminiProvider('test-key', ['gemini-2.5-flash']);
+    const provider = new GeminiProvider('test-key', ['gemini-3.5-flash-lite']);
 
     const out = await provider.generate(baseInput);
 
     expect(out).toEqual({ text: 'Hello!', calls: [] });
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toContain('/models/gemini-2.5-flash:generateContent');
+    expect(url).toContain('/models/gemini-3.5-flash-lite:generateContent');
     expect((init.headers as Record<string, string>)['x-goog-api-key']).toBe(
       'test-key',
     );
@@ -67,6 +68,10 @@ describe('GeminiProvider', () => {
       { type: 'number' },
       { type: 'null' },
     ]);
+    expect(decl.parameters.properties.officeAddress).toEqual({
+      type: 'string',
+      nullable: true,
+    });
   });
 
   it('translates assistant tool calls and tool results into Gemini contents', async () => {
@@ -75,7 +80,14 @@ describe('GeminiProvider', () => {
         {
           content: {
             parts: [
-              { functionCall: { name: 'properties_list', args: { search: 'x' } } },
+              {
+                functionCall: {
+                  name: 'properties_list',
+                  args: { search: 'x' },
+                  id: 'call_123',
+                },
+                thoughtSignature: 'sig_123',
+              },
             ],
           },
         },
@@ -90,7 +102,14 @@ describe('GeminiProvider', () => {
         {
           type: 'assistant',
           text: 'Let me check.',
-          calls: [{ name: 'properties_list', arguments: { search: 'x' } }],
+          calls: [
+            {
+              name: 'properties_list',
+              arguments: { search: 'x' },
+              id: 'call_123',
+              thoughtSignature: 'sig_123',
+            },
+          ],
         },
         { type: 'tool', name: 'properties_list', result: '[{"id":1}]' },
         { type: 'tool', name: 'other_tool', result: 'ok' },
@@ -99,7 +118,12 @@ describe('GeminiProvider', () => {
     });
 
     expect(out.calls).toEqual([
-      { name: 'properties_list', arguments: { search: 'x' } },
+      {
+        name: 'properties_list',
+        arguments: { search: 'x' },
+        id: 'call_123',
+        thoughtSignature: 'sig_123',
+      },
     ]);
 
     const body = JSON.parse(
@@ -115,7 +139,9 @@ describe('GeminiProvider', () => {
             functionCall: {
               name: 'properties_list',
               args: { search: 'x' },
+              id: 'call_123',
             },
+            thoughtSignature: 'sig_123',
           },
         ],
       },
