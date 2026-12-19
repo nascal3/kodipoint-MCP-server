@@ -1,10 +1,10 @@
-# KodiPoint: Property Management System (MCP server)
+# KodiPoint MCP: Property Management System
 
 <p align="center">
   <a href="#" target="blank"><img src="./kodipoint_logo_mcp.png" width="360" alt="Kodipoint Logo" /></a>
 </p>
 
-MCP server that exposes the KodiPoint property management REST API as MCP
+**MCP Server** that exposes the KodiPoint property management REST API as MCP
 tools. It is a thin HTTP proxy — it never touches the database directly and
 preserves the API's JWT/org-scoped authorization.
 
