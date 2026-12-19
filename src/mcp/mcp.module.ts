@@ -8,5 +8,6 @@ import { McpService } from './mcp.service';
 @Module({
   controllers: [McpController],
   providers: [ApiClientService, TokenStore, McpServerFactory, McpService],
+  exports: [McpServerFactory],
 })
 export class McpModule {}

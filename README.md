@@ -23,6 +23,50 @@ preserves the API's JWT/org-scoped authorization.
 | `MCP_HTTP_PORT` | `3100` | Port when using HTTP transport |
 | `KODIPOINT_API_URL` | `http://localhost:3000/api/v1` | Kodipoint API base URL |
 | `KODIPOINT_ACCESS_TOKEN` | — | Optional fallback JWT for tool calls |
+| `LLM_PROVIDER` | `gemini` | LLM provider for `POST /chat` |
+| `GEMINI_API_KEY` | — | Gemini API key (required for `/chat`) |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model(s), comma-separated fallback list |
+| `GEMINI_BASE_URL` | Google default | Optional Gemini API base URL override |
+
+`.env` is loaded automatically at startup. Run `npm run setup` for an
+interactive prompt that writes these values.
+
+## Chat endpoint (`POST /chat`)
+
+Thin orchestration endpoint for web clients (e.g. an Angular chat widget).
+It runs the LLM + MCP tool loop in-process and returns one of:
+
+```json
+{ "type": "text", "message": "There are 3 unpaid invoices…" }
+```
+
+```json
+{ "type": "redirect", "url": "/properties?search=2br", "message": "Here are matching properties." }
+```
+
+The client renders `message` as text, or calls `Router.navigateByUrl(url)`
+for redirects — the URL carries the filters so the target page applies them.
+
+Request body:
+
+```json
+{
+  "message": "show me 2-bedroom apartments in Westlands",
+  "history": [{ "role": "user", "content": "…" }],
+  "accessToken": "<jwt>"
+}
+```
+
+`history` is optional conversational context (client-managed, oldest first).
+The JWT can also be sent as `Authorization: Bearer <jwt>` instead of
+`accessToken`. The LLM decides when to answer with text vs. call the
+virtual `navigate_to_page` tool that produces a redirect.
+
+Requires `MCP_TRANSPORT=http` and a configured LLM key (`GEMINI_API_KEY`).
+`GEMINI_MODEL` accepts a comma-separated list (e.g.
+`gemini-3.5-flash-lite,gemini-3.5-flash`) — if a model is retired or unknown the
+provider automatically falls back to the next one, so model churn on Google's
+side won't break `/chat`.
 
 ## Auth flow
 
