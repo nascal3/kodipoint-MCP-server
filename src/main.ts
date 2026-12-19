@@ -26,6 +26,7 @@ async function bootstrap() {
   }
 
   app.useLogger(['error', 'warn', 'log']);
+  app.enableCors();
   await app.listen(config.httpPort);
   bootstrapLogger.log(
     `MCP HTTP endpoint listening on http://localhost:${config.httpPort}/mcp`,
