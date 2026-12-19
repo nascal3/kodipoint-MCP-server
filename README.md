@@ -140,9 +140,15 @@ docker run -d --name kodipoint-mcp -p 3100:3100 \
   -e GEMINI_API_KEY=<key> \
   kodipoint-mcp-server
 
-# Or via compose (defaults to HTTP transport, reads .env if present)
+# Or via compose (defaults to HTTP transport behind nginx on port 80,
+# reads .env if present)
 docker compose up -d --build
 ```
+
+Compose exposes the MCP server through nginx at `http://localhost/mcp` and
+`http://localhost/chat`; the app itself is only reachable inside the Compose
+network on port `3100`. Set `NGINX_HTTP_PORT` or `NGINX_HTTPS_PORT` to change
+the published ports.
 
 The image is a multi-stage `node:24-alpine` build; it runs as the non-root
 `node` user and only ships `dist/` + production `node_modules`. All
