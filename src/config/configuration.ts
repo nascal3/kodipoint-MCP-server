@@ -15,8 +15,7 @@ export function loadConfig(): AppConfig {
   const transport = process.env.MCP_TRANSPORT === 'http' ? 'http' : 'stdio';
 
   return {
-    apiBaseUrl:
-      process.env.KODIPOINT_API_URL ?? 'http://localhost:3000/api/v1',
+    apiBaseUrl: process.env.KODIPOINT_API_URL ?? 'http://localhost:3000/api/v1',
     transport,
     httpPort: Number(process.env.MCP_HTTP_PORT ?? 3100),
     defaultAccessToken: process.env.KODIPOINT_ACCESS_TOKEN,

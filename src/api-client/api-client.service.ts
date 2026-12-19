@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { APP_CONFIG, type AppConfig } from '../config/configuration';
+import { APP_CONFIG, type AppConfig } from '@/config/configuration';
 import { tokenStorage, TokenStore } from './token-context';
 
 export interface ApiRequestOptions {
