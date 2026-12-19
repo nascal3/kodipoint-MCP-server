@@ -3,6 +3,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { ApiClientService } from '@/api-client/api-client.service';
 import { TokenStore } from '@/api-client/token-context';
 import { registerAuthTools } from './tools/auth.tools';
+import { registerDocumentTools } from './tools/documents.tools';
 import { registerInvoiceTools } from './tools/invoices.tools';
 import { registerLocationTools } from './tools/locations.tools';
 import { registerOrganizationTools } from './tools/organizations.tools';
@@ -42,6 +43,7 @@ export class McpServerFactory {
     registerInvoiceTools(server, this.apiClient);
     registerPaymentTools(server, this.apiClient);
     registerReceiptTools(server, this.apiClient);
+    registerDocumentTools(server, this.apiClient);
     registerReportTools(server, this.apiClient);
 
     return server;
