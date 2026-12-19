@@ -4,6 +4,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { APP_CONFIG, type AppConfig } from '@/config/configuration';
 import { tokenStorage } from '@/api-client/token-context';
 import { McpServerFactory } from '@/mcp/mcp-server.factory';
+import { isUnauthorizedResult } from '@/mcp/tool-result';
 import { GeminiProvider } from './llm/gemini.provider';
 import type {
   LLMProvider,
@@ -165,10 +166,18 @@ export class ChatService {
           }
 
           const result = await this.callTool(client, call);
+          if (result.unauthorized) {
+            return {
+              type: 'redirect',
+              url: '/login',
+              message:
+                'Your session has expired. Please log in again to continue.',
+            };
+          }
           transcript.push({
             type: 'tool',
             name: call.name,
-            result,
+            result: result.text,
           });
         }
       }
@@ -192,7 +201,10 @@ export class ChatService {
     }
   }
 
-  private async callTool(client: Client, call: ToolCall): Promise<string> {
+  private async callTool(
+    client: Client,
+    call: ToolCall,
+  ): Promise<{ text: string; unauthorized: boolean }> {
     try {
       const result = await client.callTool({
         name: call.name,
@@ -205,11 +217,17 @@ export class ChatService {
       const text = parts
         .map((p) => (p.type === 'text' ? (p.text ?? '') : JSON.stringify(p)))
         .join('\n');
-      return result.isError ? `ERROR: ${text}` : text || '{}';
+      return {
+        text: result.isError ? `ERROR: ${text}` : text || '{}',
+        unauthorized: result.isError === true && isUnauthorizedResult(text),
+      };
     } catch (error) {
-      return `ERROR: tool call failed — ${
-        error instanceof Error ? error.message : String(error)
-      }`;
+      return {
+        text: `ERROR: tool call failed — ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+        unauthorized: false,
+      };
     }
   }
 }
