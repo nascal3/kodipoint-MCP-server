@@ -1,4 +1,4 @@
-import { Logger } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
@@ -15,6 +15,7 @@ async function bootstrap() {
   });
 
   const config = app.get<AppConfig>(APP_CONFIG);
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
 
   if (config.transport === 'stdio') {
     // stdout carries the MCP JSON-RPC stream — all logs go to stderr.

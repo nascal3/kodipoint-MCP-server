@@ -11,6 +11,7 @@
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:inspect": "set DANGEROUSLY_OMIT_AUTH=true && npx @modelcontextprotocol/inspector npm run start:dev",
+    "setup": "node scripts/setup.ts",
     "start:prod": "node dist/main",
     "lint": "oxlint --type-aware src/ test/",
     "test": "vitest run",
@@ -18,6 +19,7 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
   },
   "dependencies": {
+    "@inquirer/prompts": "^10.0.1",
     "@modelcontextprotocol/sdk": "^1.18.0",
     "@nestjs/common": "^12.0.1",
     "@nestjs/config": "^12.0.1",
