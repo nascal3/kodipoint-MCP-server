@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import type { ApiClientService } from '../../api-client/api-client.service';
-import type { TokenStore } from '../../api-client/token-context';
+import type { ApiClientService } from '@/api-client/api-client.service';
+import type { TokenStore } from '@/api-client/token-context';
 import { toToolResult } from '../tool-result';
 
 export function registerAuthTools(

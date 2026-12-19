@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { ApiClientService } from '../api-client/api-client.service';
-import { TokenStore } from '../api-client/token-context';
+import { ApiClientService } from '@/api-client/api-client.service';
+import { TokenStore } from '@/api-client/token-context';
 import { registerAuthTools } from './tools/auth.tools';
 import { registerInvoiceTools } from './tools/invoices.tools';
 import { registerLocationTools } from './tools/locations.tools';

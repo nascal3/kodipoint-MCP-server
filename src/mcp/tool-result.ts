@@ -1,5 +1,5 @@
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import type { ApiResult } from '../api-client/api-client.service';
+import type { ApiResult } from '@/api-client/api-client.service';
 
 export function toToolResult(result: ApiResult): CallToolResult {
   const text =
