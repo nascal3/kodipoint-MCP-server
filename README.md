@@ -103,7 +103,7 @@ New auth tools: `auth_set_token`, `auth_clear_token`, `auth_token_status`.
 
 ## Tools
 
-81 tools across all API domains:
+87 tools across all API domains:
 
 - **auth**: `auth_login`, `auth_select_organization`, `auth_set_token`, `auth_clear_token`, `auth_token_status`
 - **users**: `users_get_me`, `users_update_me`, `users_change_password`
@@ -116,6 +116,7 @@ New auth tools: `auth_set_token`, `auth_clear_token`, `auth_token_status`.
 - **invoices**: preview/create/list/get/update/cancel/send (7 tools)
 - **payments**: create/list/get/reverse/allocate + allocation lookups (7 tools)
 - **receipts**: list/get/by-payment/create-for-payment (4 tools)
+- **documents**: send tenant message (single/bulk), send invoice/receipt PDF (single/bulk) via email and/or SMS (6 tools)
 - **reports**: 8 report endpoints (property income, rent owed, invoice summary, etc.)
 
 Add more under `src/mcp/tools/` and register them in
