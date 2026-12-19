@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { ApiClientService } from '../api-client/api-client.service';
+import { TokenStore } from '../api-client/token-context';
 import { registerAuthTools } from './tools/auth.tools';
 import { registerInvoiceTools } from './tools/invoices.tools';
 import { registerLocationTools } from './tools/locations.tools';
@@ -19,7 +20,10 @@ export const SERVER_VERSION = '0.0.1';
 
 @Injectable()
 export class McpServerFactory {
-  constructor(private readonly apiClient: ApiClientService) {}
+  constructor(
+    private readonly apiClient: ApiClientService,
+    private readonly tokenStore: TokenStore,
+  ) {}
 
   create(): McpServer {
     const server = new McpServer({
@@ -27,7 +31,7 @@ export class McpServerFactory {
       version: SERVER_VERSION,
     });
 
-    registerAuthTools(server, this.apiClient);
+    registerAuthTools(server, this.apiClient, this.tokenStore);
     registerUserTools(server, this.apiClient);
     registerOrganizationTools(server, this.apiClient);
     registerLocationTools(server, this.apiClient);

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { ApiClientService } from './api-client.service';
+import { TokenStore } from './token-context';
 import type { AppConfig } from '../config/configuration';
 
 const config: AppConfig = {
@@ -20,7 +21,7 @@ describe('ApiClientService', () => {
   let fetchMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    service = new ApiClientService(config);
+    service = new ApiClientService(config, new TokenStore());
     fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
   });
@@ -68,6 +69,34 @@ describe('ApiClientService', () => {
 
     expect(result.ok).toBe(false);
     expect(result.status).toBe(0);
+  });
+
+  it('falls back to TokenStore session token when no arg/env token', async () => {
+    const store = new TokenStore();
+    store.set('session-tok');
+    service = new ApiClientService(config, store);
+    fetchMock.mockResolvedValue(jsonResponse(200, {}));
+
+    await service.request({ method: 'GET', path: '/properties' });
+
+    const [, init] = fetchMock.mock.calls[0];
+    expect(init.headers.Authorization).toBe('Bearer session-tok');
+  });
+
+  it('explicit accessToken arg wins over session token', async () => {
+    const store = new TokenStore();
+    store.set('session-tok');
+    service = new ApiClientService(config, store);
+    fetchMock.mockResolvedValue(jsonResponse(200, {}));
+
+    await service.request({
+      method: 'GET',
+      path: '/properties',
+      accessToken: 'explicit-tok',
+    });
+
+    const [, init] = fetchMock.mock.calls[0];
+    expect(init.headers.Authorization).toBe('Bearer explicit-tok');
   });
 
   it('serializes body as JSON for POST', async () => {

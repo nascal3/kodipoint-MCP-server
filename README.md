@@ -22,18 +22,42 @@ preserves the API's JWT/org-scoped authorization.
 
 ## Auth flow
 
-1. Call `auth_login` with `{ email, password }`.
-2. If the response contains `requiresOrganizationSelection`, call
-   `auth_select_organization` with the returned `selectionToken` and
-   `organizationId`.
-3. Pass the resulting `accessToken` to subsequent tool calls (or set
-   `KODIPOINT_ACCESS_TOKEN` to skip passing it).
+The MCP server forwards a JWT to the Kodipoint API. Token resolution order
+for every proxied call:
+
+1. `accessToken` argument on the tool call (explicit override)
+2. `Authorization: Bearer <jwt>` header on the MCP HTTP request
+   (per-request, via async context — HTTP transport only)
+3. Session token set by `auth_set_token` or seeded from
+   `KODIPOINT_ACCESS_TOKEN` at startup (stdio transport)
+4. `KODIPOINT_ACCESS_TOKEN` env fallback
+
+### HTTP transport
+
+Send the JWT as a normal bearer header on MCP requests:
+
+```bash
+curl -X POST http://localhost:3100/mcp \
+  -H 'Authorization: Bearer <jwt>' \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+### stdio transport
+
+stdio has no headers, so either set `KODIPOINT_ACCESS_TOKEN` in the MCP
+client's env config, or call `auth_set_token` once per session after
+`auth_login`/`auth_select_organization`. `auth_token_status` reports
+whether a token is set (it never reveals the token).
+
+New auth tools: `auth_set_token`, `auth_clear_token`, `auth_token_status`.
 
 ## Tools
 
-78 tools across all API domains:
+81 tools across all API domains:
 
-- **auth**: `auth_login`, `auth_select_organization`
+- **auth**: `auth_login`, `auth_select_organization`, `auth_set_token`, `auth_clear_token`, `auth_token_status`
 - **users**: `users_get_me`, `users_update_me`, `users_change_password`
 - **organizations**: CRUD + member management (9 tools)
 - **locations**: countries and cities CRUD (8 tools)

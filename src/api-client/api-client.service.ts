@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../config/configuration';
+import { tokenStorage, TokenStore } from './token-context';
 
 export interface ApiRequestOptions {
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
@@ -19,7 +20,10 @@ export interface ApiResult {
 export class ApiClientService {
   private readonly logger = new Logger(ApiClientService.name);
 
-  constructor(@Inject(APP_CONFIG) private readonly config: AppConfig) {}
+  constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly tokenStore: TokenStore,
+  ) {}
 
   async request(options: ApiRequestOptions): Promise<ApiResult> {
     const url = new URL(`${this.config.apiBaseUrl}${options.path}`);
@@ -38,7 +42,13 @@ export class ApiClientService {
     const headers: Record<string, string> = {
       Accept: 'application/json',
     };
-    const token = options.accessToken ?? this.config.defaultAccessToken;
+    // Resolution order: explicit tool arg > per-request header token
+    // (HTTP transport) > session token (stdio auth_set_token) > env default.
+    const token =
+      options.accessToken ??
+      tokenStorage.getStore() ??
+      this.tokenStore.get() ??
+      this.config.defaultAccessToken;
     if (token) {
       headers.Authorization = `Bearer ${token}`;
     }
