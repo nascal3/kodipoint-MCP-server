@@ -1,6 +1,6 @@
-# kodipoint-mcp-server
+# KodiPoint: Property Management System (MCP server)
 
-MCP server that exposes the Kodipoint property management REST API as MCP
+MCP server that exposes the KodiPoint property management REST API as MCP
 tools. It is a thin HTTP proxy — it never touches the database directly and
 preserves the API's JWT/org-scoped authorization.
 
@@ -87,3 +87,8 @@ HTTP mode:
 ```bash
 MCP_TRANSPORT=http npm run start:dev
 ```
+
+## Stay in touch
+
+- Author - [Caleb Nasio](mailto:calebnasio@proton.me)
+- Profile - [linkedin.com/in/caleb-nasio/](https://www.linkedin.com/in/caleb-nasio/)
