@@ -121,6 +121,42 @@ New auth tools: `auth_set_token`, `auth_clear_token`, `auth_token_status`.
 Add more under `src/mcp/tools/` and register them in
 `src/mcp/mcp-server.factory.ts`.
 
+## Docker
+
+```bash
+# Build
+docker build -t kodipoint-mcp-server .
+
+# Run — stdio (default, for MCP clients that spawn the server)
+docker run -i --rm \
+  -e KODIPOINT_API_URL=https://api.example.com/api/v1 \
+  -e KODIPOINT_ACCESS_TOKEN=<jwt> \
+  kodipoint-mcp-server
+
+# Run — HTTP transport on port 3100
+docker run -d --name kodipoint-mcp -p 3100:3100 \
+  -e MCP_TRANSPORT=http \
+  -e KODIPOINT_API_URL=https://api.example.com/api/v1 \
+  -e GEMINI_API_KEY=<key> \
+  kodipoint-mcp-server
+
+# Or via compose (defaults to HTTP transport, reads .env if present)
+docker compose up -d --build
+```
+
+The image is a multi-stage `node:24-alpine` build; it runs as the non-root
+`node` user and only ships `dist/` + production `node_modules`. All
+configuration is via environment variables (see table above) — `.env` is
+not copied into the image.
+
+### Publishing to Docker Hub
+
+```bash
+docker login
+docker tag kodipoint-mcp-server:latest <dockerhub-username>/kodipoint-mcp-server:latest
+docker push <dockerhub-username>/kodipoint-mcp-server:latest
+```
+
 ## Development
 
 ```bash

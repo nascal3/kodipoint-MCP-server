@@ -1,0 +1,12 @@
+services:
+  kodipoint-mcp:
+    build: .
+    image: kodipoint-mcp-server:local
+    ports:
+      - "3100:3100"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MCP_TRANSPORT: http
+    restart: unless-stopped
