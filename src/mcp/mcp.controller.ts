@@ -1,7 +1,7 @@
 import { Controller, Post, Req, Res } from '@nestjs/common';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import type { Request, Response } from 'express';
-import { tokenStorage } from '../api-client/token-context';
+import { tokenStorage } from '@/api-client/token-context';
 import { McpServerFactory } from './mcp-server.factory';
 
 /**

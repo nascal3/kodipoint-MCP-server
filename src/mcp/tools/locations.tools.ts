@@ -1,6 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import type { ApiClientService } from '../../api-client/api-client.service';
+import type { ApiClientService } from '@/api-client/api-client.service';
 import { toToolResult } from '../tool-result';
 import { accessTokenSchema, uuid } from './common';
 

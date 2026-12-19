@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { APP_CONFIG, type AppConfig } from '../config/configuration';
-import { TokenStore } from '../api-client/token-context';
+import { APP_CONFIG, type AppConfig } from '@/config/configuration';
+import { TokenStore } from '@/api-client/token-context';
 import { McpServerFactory } from './mcp-server.factory';
 
 @Injectable()
