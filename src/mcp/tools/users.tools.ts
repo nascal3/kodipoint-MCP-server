@@ -1,8 +1,35 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import type { ApiClientService } from '@/api-client/api-client.service';
+import type { ApiClientService, ApiResult } from '@/api-client/api-client.service';
 import { toToolResult } from '../tool-result';
 import { accessTokenSchema } from './common';
+
+export type UserRole = 'administrator' | 'member';
+
+/** Maps the API's is_owner flag to the user-facing role. */
+export function userRole(isOwner: unknown): UserRole | undefined {
+  if (typeof isOwner !== 'boolean') return undefined;
+  return isOwner ? 'administrator' : 'member';
+}
+
+/** Adds a derived `role` field to a user profile payload. */
+export function withUserRole(result: ApiResult): ApiResult {
+  const data = result.data;
+  if (
+    !result.ok ||
+    typeof data !== 'object' ||
+    data === null ||
+    Array.isArray(data)
+  ) {
+    return result;
+  }
+  const role = userRole((data as Record<string, unknown>).is_owner);
+  if (!role) return result;
+  return {
+    ...result,
+    data: { ...(data as Record<string, unknown>), role },
+  };
+}
 
 export function registerUserTools(
   server: McpServer,
@@ -12,16 +39,19 @@ export function registerUserTools(
     'users_get_me',
     {
       title: 'Get my profile',
-      description: 'Get the authenticated user profile.',
+      description:
+        'Get the authenticated user profile. The response includes a role field: "administrator" for the organization owner, "member" otherwise.',
       inputSchema: { accessToken: accessTokenSchema },
     },
     async ({ accessToken }) =>
       toToolResult(
-        await apiClient.request({
-          method: 'GET',
-          path: '/users/me',
-          accessToken,
-        }),
+        withUserRole(
+          await apiClient.request({
+            method: 'GET',
+            path: '/users/me',
+            accessToken,
+          }),
+        ),
       ),
   );
 
@@ -42,12 +72,14 @@ export function registerUserTools(
     },
     async ({ accessToken, ...body }) =>
       toToolResult(
-        await apiClient.request({
-          method: 'PATCH',
-          path: '/users/me',
-          accessToken,
-          body,
-        }),
+        withUserRole(
+          await apiClient.request({
+            method: 'PATCH',
+            path: '/users/me',
+            accessToken,
+            body,
+          }),
+        ),
       ),
   );
 
