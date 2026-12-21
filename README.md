@@ -156,14 +156,6 @@ The image is a multi-stage `node:24-alpine` build; it runs as the non-root
 configuration is via environment variables (see table above) — `.env` is
 not copied into the image.
 
-### Publishing to Docker Hub
-
-```bash
-docker login
-docker tag kodipoint-mcp-server:latest <dockerhub-username>/kodipoint-mcp-server:latest
-docker push <dockerhub-username>/kodipoint-mcp-server:latest
-```
-
 ## Development
 
 ```bash
