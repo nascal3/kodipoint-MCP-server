@@ -169,8 +169,20 @@ class HttpError extends Error {
     readonly status: number,
     detail: string,
   ) {
-    super(`Gemini API ${status}: ${detail.slice(0, 500)}`);
+    super(`Gemini API ${status}: ${extractErrorMessage(detail)}`);
   }
+}
+
+/** Pull `error.message` out of a JSON error body; fall back to raw text. */
+function extractErrorMessage(detail: string): string {
+  try {
+    const message = (JSON.parse(detail) as { error?: { message?: unknown } })
+      ?.error?.message;
+    if (typeof message === 'string' && message) return message;
+  } catch {
+    // not JSON — use the raw body
+  }
+  return detail.slice(0, 500);
 }
 
 /** True when the failure means "this model name doesn't work" (retired, renamed, bad region). */

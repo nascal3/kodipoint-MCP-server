@@ -176,6 +176,25 @@ describe('GeminiProvider', () => {
     );
   });
 
+  it('extracts error.message from JSON error bodies', async () => {
+    mockFetch(
+      {
+        error: {
+          code: 503,
+          message:
+            'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.',
+          status: 'UNAVAILABLE',
+        },
+      },
+      false,
+      503,
+    );
+    const provider = new GeminiProvider('k', ['m']);
+    await expect(provider.generate(baseInput)).rejects.toThrow(
+      'Gemini API 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.',
+    );
+  });
+
   it('falls back to the next model when one is unavailable', async () => {
     const fetchMock = vi
       .fn()
