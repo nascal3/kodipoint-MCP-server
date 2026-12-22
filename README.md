@@ -156,6 +156,101 @@ The image is a multi-stage `node:24-alpine` build; it runs as the non-root
 configuration is via environment variables (see table above) — `.env` is
 not copied into the image.
 
+## Deployment with Portainer
+
+You can deploy this MCP server to a Docker host using [Portainer](https://www.portainer.io) and the **Web Editor** option, which deploys a Docker Compose stack without needing files on disk.
+### Docker Compose configuration
+```yaml
+services:
+  kodipoint-mcp:
+    image: nascal3/kodipoint-mcp-server:latest
+    ports:
+      - "3100:3100"
+    environment:
+      MCP_TRANSPORT: ${MCP_TRANSPORT:-http}
+      MCP_HTTP_PORT: ${MCP_HTTP_PORT:-3100}
+      KODIPOINT_API_URL: ${KODIPOINT_API_URL}
+      # KODIPOINT_ACCESS_TOKEN: <jwt>        # optional fallback token
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}     # required for POST /chat
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "${NGINX_HTTP_PORT:-8081}:80"
+    configs:
+      - source: nginx_conf
+        target: /etc/nginx/conf.d/default.conf
+    depends_on:
+      - kodipoint-mcp
+    restart: unless-stopped
+
+configs:
+  nginx_conf:
+    content: |
+      server_tokens off;
+      map $$http_upgrade $$connection_upgrade {
+          default upgrade;
+          '' close;
+      }
+      upstream kodipoint_mcp {
+          server kodipoint-mcp:3100;
+          keepalive 32;
+      }
+      server {
+          listen 80;
+          server_name _;
+          client_max_body_size 10m;
+          gzip on;
+          gzip_vary on;
+          gzip_min_length 1024;
+          gzip_types application/json application/javascript text/plain text/css text/xml application/xml;
+          location / {
+              proxy_pass http://kodipoint_mcp;
+              proxy_http_version 1.1;
+              proxy_set_header Connection "";
+              proxy_set_header Host $$host;
+              proxy_set_header X-Real-IP $$remote_addr;
+              proxy_set_header X-Forwarded-For $$proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto $$scheme;
+              proxy_connect_timeout 10s;
+              proxy_send_timeout 60s;
+              proxy_read_timeout 60s;
+          }
+      }
+```
+
+**Environment variables** — either paste them into Portainer's environment
+field above the editor (key/value pairs) or inline them in the Compose
+`environment:` block:
+
+```env
+MCP_TRANSPORT=http
+MCP_HTTP_PORT=3100
+NGINX_HTTP_PORT=8081
+KODIPOINT_API_URL=http://<kodipoint-api-container-name>:3000/api/v1
+KODIPOINT_ACCESS_TOKEN= # optional fallback token
+
+# Gemini LLM variables
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=<gemini-key>
+GEMINI_MODEL=<preferred-gemini-model> # defaults to gemini-3.5-flash-lite
+```
+
+Notes:
+
+- The stack publishes the MCP server through nginx on `${NGINX_HTTP_PORT:-8081}`
+  (default `http://<host>:8081`); the app itself listens on `3100` inside
+  the stack network.
+- **Networking**: make sure the KodiPoint API container and this stack are on
+  the **same Docker network**, and point `KODIPOINT_API_URL` at the API
+  container's name (e.g. `http://kodipoint-nest-api:3000/api/v1`). If the API
+  runs in a different stack, either join the networks or set an
+  `external: true` network on both services.
+- `GEMINI_API_KEY` is only needed if you use `POST /chat`.
+
 ## Development
 
 ```bash
