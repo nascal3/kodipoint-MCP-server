@@ -15,6 +15,7 @@ import { registerReportTools } from './tools/reports.tools';
 import { registerTenancyTools } from './tools/tenancies.tools';
 import { registerTenantTools } from './tools/tenants.tools';
 import { registerUserTools } from './tools/users.tools';
+import { withToolAnnotations } from './tool-annotations';
 
 export const SERVER_NAME = 'kodipoint-mcp-server';
 export const SERVER_VERSION = '0.0.1';
@@ -27,10 +28,11 @@ export class McpServerFactory {
   ) {}
 
   create(): McpServer {
-    const server = new McpServer({
+    const mcpServer = new McpServer({
       name: SERVER_NAME,
       version: SERVER_VERSION,
     });
+    const server = withToolAnnotations(mcpServer);
 
     registerAuthTools(server, this.apiClient, this.tokenStore);
     registerUserTools(server, this.apiClient);
@@ -46,6 +48,6 @@ export class McpServerFactory {
     registerDocumentTools(server, this.apiClient);
     registerReportTools(server, this.apiClient);
 
-    return server;
+    return mcpServer;
   }
 }

@@ -7,6 +7,8 @@ const config: AppConfig = {
   apiBaseUrl: 'http://api.test/api/v1',
   transport: 'stdio',
   httpPort: 3100,
+  llmProvider: 'gemini',
+  llmModels: [],
 };
 
 function jsonResponse(status: number, body: unknown): Response {
