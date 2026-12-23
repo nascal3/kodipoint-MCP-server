@@ -1,4 +1,5 @@
 # KodiPoint MCP: Property Management System
+[![M8ven Score](https://m8ven.ai/badge/mcp/nascal3-kodipoint-mcp-server-74dpvn?v=42d2c3db1d2702ff776c033764ab6a8b)](https://m8ven.ai/mcp/nascal3-kodipoint-mcp-server-74dpvn?s=readme)
 
 <p align="center">
   <a href="#" target="blank"><img src="./kodipoint_logo_mcp.png" width="360" alt="Kodipoint Logo" /></a>
