@@ -20,7 +20,7 @@ preserves the API's JWT/org-scoped authorization.
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `MCP_TRANSPORT` | `stdio` | `stdio` or `http` |
+| `MCP_TRANSPORT` | `http` | `stdio` or `http` |
 | `MCP_HTTP_PORT` | `3100` | Port when using HTTP transport |
 | `KODIPOINT_API_URL` | `http://localhost:3000/api/v1` | Kodipoint API base URL |
 | `KODIPOINT_ACCESS_TOKEN` | — | Optional fallback JWT for tool calls |
