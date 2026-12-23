@@ -11,10 +11,10 @@ preserves the API's JWT/org-scoped authorization.
 
 ## Transports
 
-- **stdio** (default): spawned per-session by local MCP clients
+- **stdio**: spawned per-session by local MCP clients
   (Claude Desktop, Devin, etc.). All logs go to stderr so stdout stays
   clean for JSON-RPC.
-- **http**: stateless Streamable HTTP endpoint at `POST /mcp`.
+- **http** (default): stateless Streamable HTTP endpoint at `POST /mcp`.
 
 ## Configuration
 
